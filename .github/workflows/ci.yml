@@ -83,6 +83,13 @@ jobs:
           git diff --stat --exit-code web/
           test -z "$(git status --porcelain web/)"
 
+      - name: Upload the fresh web build for comparison
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-pkg-fresh
+          path: web/pkg/
+
       - name: Build example for web
         working-directory: example
         run: |

@@ -1,7 +1,7 @@
 name: flutter_nnnoiseless
 description: "Audio noise reduction and voice activity detection for Flutter, using the RNNoise neural network (nnnoiseless) in Rust. Real-time sessions and file denoising."
 repository: https://github.com/sk3llo/flutter_nnnoiseless.git
-version: 1.4.1
+version: 1.4.2
 
 environment:
   sdk: ^3.9.2

@@ -1,3 +1,16 @@
+## 1.4.2
+
+- **Fixed Windows**: the Rust library was bundled as
+  `flutter_nnnoiseless.dll` while the plugin loads
+  `rust_lib_flutter_nnnoiseless.dll`, so it failed at startup
+  (`Failed to load dynamic library ... (error code: 126)`). CI now runs an
+  integration test inside the built app on Windows, macOS, iOS and Linux.
+- Corrected the SDK constraints to what `flutter_rust_bridge` 2.13.0
+  actually needs: Dart 3.9.2 / Flutter 3.35 or later
+- iOS minimum raised from 11.0 (no longer supported by Xcode) to 12.0
+- The web bundle is now built reproducibly (pinned nightly Rust, no local
+  paths); no behavior change
+
 ## 1.4.1
 
 - **Fixed iOS and macOS**: the Rust library failed to load at startup

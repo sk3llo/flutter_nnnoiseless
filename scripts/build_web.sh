@@ -4,9 +4,10 @@
 # Requirements: rustup and cargo. The pinned nightly below and the
 # wasm-bindgen CLI matching rust/Cargo.lock are installed if missing.
 #
-# The build is reproducible: the same toolchain and path remapping produce
-# the same bytes on any machine, and CI fails if the committed web/pkg
-# differs from a fresh build. Change NIGHTLY deliberately and commit the
+# The build is reproducible on the same kind of host: CI rebuilds it on an
+# Apple Silicon Mac and fails if the committed web/pkg differs, so build it
+# on one too (cargo hashes the host triple into symbol names, so a Linux or
+# Intel build differs only in those names but still fails the check). Change NIGHTLY deliberately and commit the
 # rebuilt web/pkg with it.
 #
 # The nightly + build-std dance is required because the wasm runs with

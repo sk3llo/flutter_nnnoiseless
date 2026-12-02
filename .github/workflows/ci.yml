@@ -46,13 +46,24 @@ jobs:
       - name: Install Linux desktop dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config
+          sudo apt-get install -y libgtk-3-dev ninja-build clang cmake pkg-config xvfb
 
       - name: Build example for Linux
         working-directory: example
         run: |
           flutter pub get
           flutter build linux --release
+
+      - name: Check the Rust library is bundled
+        working-directory: example
+        run: |
+          ls -l build/linux/x64/release/bundle/lib/
+          test -f build/linux/x64/release/bundle/lib/librust_lib_flutter_nnnoiseless.so
+
+      - name: Integration test (loads the library from the app bundle)
+        if: ${{ !cancelled() }}
+        working-directory: example
+        run: xvfb-run -a flutter test integration_test -d linux
 
   build-web-example:
     runs-on: ubuntu-latest

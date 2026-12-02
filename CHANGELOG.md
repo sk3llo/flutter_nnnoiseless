@@ -3,6 +3,9 @@
 - **Fixed iOS and macOS**: the Rust library failed to load at startup
   (`Failed to load dynamic library 'rust_lib_flutter_nnnoiseless.framework/...'`)
   since 1.1.0. It is now found in the plugin's own framework.
+- **Fixed Linux**: apps never bundled the Rust library, so it failed to
+  load (`cannot open shared object file`). CI now runs an integration test
+  inside the built Linux app.
 - **Fixed Android builds on Gradle 9** (the default for new Flutter 3.47
   apps), which failed with `Could not find method exec()`
 - Fixed Android builds when `compileSdk` has a minor version, such as

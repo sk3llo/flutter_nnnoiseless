@@ -1,0 +1,66 @@
+name: release
+
+# Publishes to pub.dev when a tag like v1.4.2 is pushed. Needs automated
+# publishing enabled on pub.dev (package Admin tab: GitHub Actions,
+# repository sk3llo/flutter_nnnoiseless, tag pattern v{{version}}).
+#
+# Before publishing it checks that the tag, pubspec, podspecs and changelog
+# agree, and that signed precompiled binaries exist for every target for the
+# exact Rust code being released. Publishing without them would make every
+# user build the Rust library from source (or fail without a toolchain).
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag, pubspec, podspecs and changelog agree
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(sed -n 's/^version: *//p' pubspec.yaml)
+          echo "tag=$tag pubspec=$version"
+          test "$tag" = "$version"
+          for spec in ios/flutter_nnnoiseless.podspec macos/flutter_nnnoiseless.podspec; do
+            grep -q "s.version *= *'$version'" "$spec" || { echo "$spec is not $version"; exit 1; }
+          done
+          grep -qx "## $version" CHANGELOG.md || { echo "CHANGELOG.md has no '## $version'"; exit 1; }
+
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Precompiled binaries exist for every target
+        working-directory: cargokit/build_tool
+        run: |
+          dart pub get
+          dart run build_tool verify-binaries --manifest-dir=../../rust | tee verify.txt
+          # verify-binaries exits 0 even when binaries are missing, so
+          # count its lines instead: every target must say OK.
+          checked=$(grep -c '^Checking' verify.txt || true)
+          ok=$(grep -c '^Checking.*OK$' verify.txt || true)
+          echo "targets=$checked ok=$ok"
+          test "$checked" -gt 0
+          test "$checked" -eq "$ok"
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # pub.dev authenticates the workflow with GitHub's OIDC token
+    steps:
+      - uses: actions/checkout@v4
+
+      # Configures the pub.dev credentials; flutter pub picks them up.
+      - uses: dart-lang/setup-dart@v1
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Publish
+        run: |
+          flutter pub get
+          flutter pub publish --force

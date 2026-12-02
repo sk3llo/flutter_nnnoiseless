@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # Builds the WebAssembly bundle for flutter_nnnoiseless into web/pkg.
 #
-# Requirements:
-#   rustup toolchain install nightly --component rust-src --target wasm32-unknown-unknown
-#   cargo install wasm-bindgen-cli --version <version in rust/Cargo.lock>
+# Requirements: rustup and cargo. The pinned nightly below and the
+# wasm-bindgen CLI matching rust/Cargo.lock are installed if missing.
+#
+# The build is reproducible: the same toolchain and path remapping produce
+# the same bytes on any machine, and CI fails if the committed web/pkg
+# differs from a fresh build. Change NIGHTLY deliberately and commit the
+# rebuilt web/pkg with it.
 #
 # The nightly + build-std dance is required because the wasm runs with
 # threading (flutter_rust_bridge dispatches calls to a Web Worker pool),
@@ -18,8 +22,17 @@ if ! wasm-bindgen --version 2>/dev/null | grep -q "$WBG_VERSION"; then
   cargo install wasm-bindgen-cli --version "$WBG_VERSION" --locked
 fi
 
-export RUSTUP_TOOLCHAIN=nightly
-export RUSTFLAGS='-C target-feature=+atomics,+bulk-memory,+mutable-globals -C link-arg=--import-memory -C link-arg=--shared-memory -C link-arg=--max-memory=1073741824 -C link-arg=--export=__heap_base -C link-arg=--export=__tls_base -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size -C link-arg=--export=__tls_align'
+NIGHTLY=nightly-2026-07-18
+rustup toolchain install "$NIGHTLY" --profile minimal \
+  --component rust-src --target wasm32-unknown-unknown
+export RUSTUP_TOOLCHAIN=$NIGHTLY
+
+# Strip machine-specific paths (panic locations embed source paths).
+CARGO_DIR=${CARGO_HOME:-$HOME/.cargo}
+SYSROOT=$(rustc --print sysroot)
+REMAP="--remap-path-prefix=$PWD=/src --remap-path-prefix=$CARGO_DIR=/cargo --remap-path-prefix=$SYSROOT=/rustc"
+
+export RUSTFLAGS="$REMAP "'-C target-feature=+atomics,+bulk-memory,+mutable-globals -C link-arg=--import-memory -C link-arg=--shared-memory -C link-arg=--max-memory=1073741824 -C link-arg=--export=__heap_base -C link-arg=--export=__tls_base -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size -C link-arg=--export=__tls_align'
 
 cargo build \
   --manifest-path rust/Cargo.toml \

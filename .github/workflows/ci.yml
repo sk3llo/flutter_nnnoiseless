@@ -74,15 +74,129 @@ jobs:
         with:
           channel: stable
 
-      - name: Install nightly Rust with wasm support
-        run: |
-          rustup toolchain install nightly --profile minimal --component rust-src --target wasm32-unknown-unknown
-
-      - name: Build wasm bundle
+      - name: Build wasm bundle (pinned nightly, installed by the script)
         run: ./scripts/build_web.sh
+
+      - name: Committed web/pkg matches a fresh build
+        run: |
+          git status --porcelain web/
+          git diff --stat --exit-code web/
+          test -z "$(git status --porcelain web/)"
 
       - name: Build example for web
         working-directory: example
         run: |
           flutter pub get
           flutter build web --release
+
+  build-android-example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build example APK
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Check the Rust library is in the APK for every ABI
+        working-directory: example
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          unzip -l "$apk" | grep librust_lib_flutter_nnnoiseless.so
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$apk" | grep -q "lib/$abi/librust_lib_flutter_nnnoiseless.so"
+          done
+
+  build-ios-example:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build example for iOS devices (release, unsigned)
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
+
+      - name: Integration test on an iOS simulator
+        if: ${{ !cancelled() }}
+        working-directory: example
+        run: |
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[]
+                      | select(.key | contains("iOS")) | .value[]
+                      | select(.name | startswith("iPhone"))][0].udid')
+          echo "Simulator: $udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          flutter test integration_test -d "$udid"
+
+  build-macos-example:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build example for macOS
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build macos --release
+
+      - name: Integration test (loads the library from the app bundle)
+        if: ${{ !cancelled() }}
+        working-directory: example
+        run: flutter test integration_test -d macos
+
+  build-windows-example:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build example for Windows
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build windows --release
+
+      - name: Check the Rust library is bundled
+        working-directory: example
+        shell: bash
+        run: |
+          ls -l build/windows/x64/runner/Release/
+          test -f build/windows/x64/runner/Release/rust_lib_flutter_nnnoiseless.dll
+
+      - name: Integration test (loads the library from the app bundle)
+        if: ${{ !cancelled() }}
+        working-directory: example
+        run: flutter test integration_test -d windows

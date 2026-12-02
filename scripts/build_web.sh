@@ -7,8 +7,8 @@
 # The build is reproducible on the same kind of host: CI rebuilds it on an
 # Apple Silicon Mac and fails if the committed web/pkg differs, so build it
 # on one too (cargo hashes the host triple into symbol names, so a Linux or
-# Intel build differs only in those names but still fails the check). Change NIGHTLY deliberately and commit the
-# rebuilt web/pkg with it.
+# Intel build differs only in those names but still fails the check).
+# Change NIGHTLY deliberately and commit the rebuilt web/pkg with it.
 #
 # The nightly + build-std dance is required because the wasm runs with
 # threading (flutter_rust_bridge dispatches calls to a Web Worker pool),

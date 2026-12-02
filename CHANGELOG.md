@@ -1,3 +1,14 @@
+## 1.4.1
+
+- **Fixed iOS and macOS**: the Rust library failed to load at startup
+  (`Failed to load dynamic library 'rust_lib_flutter_nnnoiseless.framework/...'`)
+  since 1.1.0. It is now found in the plugin's own framework.
+- **Fixed Android builds on Gradle 9** (the default for new Flutter 3.47
+  apps), which failed with `Could not find method exec()`
+- Fixed Android builds when `compileSdk` has a minor version, such as
+  `android-37.0`
+- Upgraded `flutter_rust_bridge` to 2.13.0
+
 ## 1.4.0
 
 - **Web support**: `NoiselessSession` (real-time denoising and VAD) now

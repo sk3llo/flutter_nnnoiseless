@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_nnnoiseless/src/rust/api/nnnoiseless.dart' as rust;
 import 'package:flutter_nnnoiseless/src/rust/api/session.dart' as rust;
+import 'package:flutter_nnnoiseless/src/native_library.dart';
 import 'package:flutter_nnnoiseless/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException, loadExternalLibrary;
@@ -15,7 +16,8 @@ import 'package:wav/wav_file.dart';
 ///
 /// On web the Rust library is WebAssembly, bundled with this package and
 /// served from the app's assets; everywhere else the platform build systems
-/// provide the native library and the default loader finds it.
+/// provide the native library ([nativeLibrary] says where to find it on Apple
+/// platforms).
 Future<void> _ensureInitialized() async {
   if (RustLib.instance.initialized) return;
   if (kIsWeb) {
@@ -29,7 +31,11 @@ Future<void> _ensureInitialized() async {
       ),
     );
   } else {
-    await RustLib.init();
+    await RustLib.init(
+      externalLibrary: await nativeLibrary(
+        RustLib.kDefaultExternalLibraryLoaderConfig,
+      ),
+    );
   }
 }
 

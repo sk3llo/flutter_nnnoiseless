@@ -13,7 +13,9 @@ apply_cargokit(${PROJECT_NAME} ../rust rust_lib_flutter_nnnoiseless "")
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an
 # external build triggered from this build file.
-set(rust_lib_flutter_nnnoiseless_bundled_libraries
+# Flutter reads `<plugin name>_bundled_libraries`, so this must be named after
+# the plugin (flutter_nnnoiseless), not the Rust library.
+set(flutter_nnnoiseless_bundled_libraries
   "${${PROJECT_NAME}_cargokit_lib}"
   PARENT_SCOPE
 )

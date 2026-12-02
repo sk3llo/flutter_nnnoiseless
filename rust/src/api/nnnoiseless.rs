@@ -84,8 +84,10 @@ pub fn denoise_chunk(input: Vec<u8>, input_sample_rate: u32) -> Result<Vec<u8>> 
     // 1. Decode the input byte buffer into f32 samples.
     // The model expects audio in the i16 range, so we cast directly to f32.
     let input_samples: Vec<f32> = input
-        .chunks_exact(2)
-        .map(|chunk| i16::from_le_bytes(chunk.try_into().unwrap()) as f32)
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| i16::from_le_bytes(*pair) as f32)
         .collect();
 
     // 2. Resample the new audio chunk.

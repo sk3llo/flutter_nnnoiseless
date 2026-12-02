@@ -159,8 +159,10 @@ impl DenoiseSession {
         let mut samples: Vec<f32> = std::mem::take(&mut self.sample_carry);
         samples.extend(
             bytes
-                .chunks_exact(2)
-                .map(|b| i16::from_le_bytes([b[0], b[1]]) as f32),
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|pair| i16::from_le_bytes(*pair) as f32),
         );
         // Hold back samples that do not form a whole interleaved frame so
         // channel alignment survives arbitrary chunk sizes.

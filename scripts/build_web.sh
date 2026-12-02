@@ -27,17 +27,18 @@ rustup toolchain install "$NIGHTLY" --profile minimal \
   --component rust-src --target wasm32-unknown-unknown
 export RUSTUP_TOOLCHAIN=$NIGHTLY
 
-# Strip machine-specific paths (panic locations embed source paths).
-CARGO_DIR=${CARGO_HOME:-$HOME/.cargo}
-SYSROOT=$(rustc --print sysroot)
-REMAP="--remap-path-prefix=$PWD=/src --remap-path-prefix=$CARGO_DIR=/cargo --remap-path-prefix=$SYSROOT=/rustc"
+# Panic locations embed source paths; trim-paths strips the machine-specific
+# parts. (Not --remap-path-prefix in RUSTFLAGS: cargo hashes RUSTFLAGS into
+# symbol names, so machine paths there still change the output.)
+export CARGO_PROFILE_RELEASE_TRIM_PATHS=all
 
-export RUSTFLAGS="$REMAP "'-C target-feature=+atomics,+bulk-memory,+mutable-globals -C link-arg=--import-memory -C link-arg=--shared-memory -C link-arg=--max-memory=1073741824 -C link-arg=--export=__heap_base -C link-arg=--export=__tls_base -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size -C link-arg=--export=__tls_align'
+export RUSTFLAGS='-C target-feature=+atomics,+bulk-memory,+mutable-globals -C link-arg=--import-memory -C link-arg=--shared-memory -C link-arg=--max-memory=1073741824 -C link-arg=--export=__heap_base -C link-arg=--export=__tls_base -C link-arg=--export=__wasm_init_tls -C link-arg=--export=__tls_size -C link-arg=--export=__tls_align'
 
 cargo build \
   --manifest-path rust/Cargo.toml \
   --target wasm32-unknown-unknown \
   --release \
+  -Z trim-paths \
   -Z build-std=std,panic_abort
 
 wasm-bindgen rust/target/wasm32-unknown-unknown/release/rust_lib_flutter_nnnoiseless.wasm \

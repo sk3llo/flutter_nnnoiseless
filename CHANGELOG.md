@@ -1,7 +1,11 @@
 ## Unreleased
 
-- Add Swift Package Manager support for iOS while retaining the existing
+- **iOS support**: Swift Package Manager support, while retaining the existing
   CocoaPods/Cargokit integration.
+- **Fixed static pods on iOS and macOS** (`use_frameworks! :linkage => :static`,
+  or no `use_frameworks!`): the Rust library was never linked into the app,
+  so the first call failed with `Failed to lookup symbol
+  'frb_get_rust_content_hash'`. CI now tests both linkages.
 
 ## 1.4.2
 

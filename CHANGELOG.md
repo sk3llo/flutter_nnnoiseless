@@ -1,3 +1,10 @@
+## Unreleased
+
+- **Fixed static pods on iOS and macOS** (`use_frameworks! :linkage => :static`,
+  or no `use_frameworks!`): the Rust library was never linked into the app,
+  so the first call failed with `Failed to lookup symbol
+  'frb_get_rust_content_hash'`. CI now tests both linkages.
+
 ## 1.4.2
 
 - **Fixed Windows**: the Rust library was bundled as

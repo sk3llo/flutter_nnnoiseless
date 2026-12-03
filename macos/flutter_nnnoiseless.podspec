@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'flutter_nnnoiseless'
-  s.version          = '1.4.2'
+  s.version          = '1.4.3'
   s.summary          = 'Real-time and batch audio noise reduction for Flutter.'
   s.description      = <<-DESC
 Real-time and batch audio noise reduction for Flutter. A port of the

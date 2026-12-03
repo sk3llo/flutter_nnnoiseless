@@ -14,6 +14,12 @@ analyzer:
     # Vendored cargokit build tool: a standalone Dart package whose
     # dependencies aren't resolved as part of this plugin.
     - cargokit/**
+    - build/**
+    - android/**
+    - ios/**
+    - windows/**
+    - macos/**
+    - linux/**
 
 linter:
   # The lint rules applied to this project can be customized in the

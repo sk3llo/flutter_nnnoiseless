@@ -30,13 +30,13 @@ _Real-time and batch audio noise reduction for Flutter. A port of the [nnnoisele
 | Platform | Supported | Minimum version |
 |----------|-----------|-----------------|
 | Android  | ✅        | SDK 23          |
-| iOS      | ✅        | 11.0            |
+| iOS      | ✅        | 12.0            |
 | macOS    | ✅        | 10.15           |
 | Windows  | ✅        | Windows 10      |
 | Linux    | ✅        | Ubuntu 20.04+ (x64, arm64) |
 | Web      | ✅        | Browsers with SharedArrayBuffer (see [Web](#web)) |
 
-Requires Flutter 3.0.0 or higher.
+Requires Flutter 3.35.0 or higher.
 
 ## Installation
 
@@ -45,6 +45,22 @@ flutter pub add flutter_nnnoiseless
 ```
 
 No further setup is needed in most cases. If a prebuilt binary is not available for your platform, the build falls back to compiling from source, which requires a [Rust](https://www.rust-lang.org/learn/get-started) installation.
+
+On iOS, both Swift Package Manager and CocoaPods are supported. Flutter selects
+the integration configured by the consuming application.
+
+### Rebuilding the iOS Swift package binary
+
+After changing the Rust source, maintainers must regenerate the XCFramework
+committed with the Swift package:
+
+```shell
+./scripts/build_apple_xcframework.sh
+```
+
+The script builds device and simulator slices from the current Rust source.
+The CocoaPods integration is independent and continues to compile the Rust
+crate through Cargokit during the application build.
 
 ## Usage
 

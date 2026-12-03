@@ -1,3 +1,8 @@
+## Unreleased
+
+- Add Swift Package Manager support for iOS while retaining the existing
+  CocoaPods/Cargokit integration.
+
 ## 1.4.2
 
 - **Fixed Windows**: the Rust library was bundled as

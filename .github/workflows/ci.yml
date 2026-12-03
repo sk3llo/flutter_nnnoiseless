@@ -131,8 +131,21 @@ jobs:
 
   build-ios-example:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Dynamic frameworks are Flutter's default; static pods link the
+        # Rust library into the app binary instead (see the podspec).
+        linkage: [dynamic, static]
+    name: build-ios-example (${{ matrix.linkage }})
     steps:
       - uses: actions/checkout@v4
+
+      - name: Use static pods
+        if: matrix.linkage == 'static'
+        run: |
+          sed -i '' 's/^  use_frameworks!$/  use_frameworks! :linkage => :static/' example/ios/Podfile
+          grep -q 'use_frameworks! :linkage => :static' example/ios/Podfile
 
       - uses: subosito/flutter-action@v2
         with:
@@ -145,6 +158,14 @@ jobs:
         run: |
           flutter pub get
           flutter build ios --release --no-codesign
+
+      - name: Release app exports the Rust entry points
+        if: matrix.linkage == 'static'
+        working-directory: example
+        run: |
+          n=$(dyld_info -exports build/ios/iphoneos/Runner.app/Runner | grep -c ' _frb' || true)
+          echo "frb exports: $n"
+          test "$n" -gt 0
 
       - name: Integration test on an iOS simulator
         if: ${{ !cancelled() }}
@@ -161,8 +182,21 @@ jobs:
 
   build-macos-example:
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Dynamic frameworks are Flutter's default; static pods link the
+        # Rust library into the app binary instead (see the podspec).
+        linkage: [dynamic, static]
+    name: build-macos-example (${{ matrix.linkage }})
     steps:
       - uses: actions/checkout@v4
+
+      - name: Use static pods
+        if: matrix.linkage == 'static'
+        run: |
+          sed -i '' 's/^  use_frameworks!$/  use_frameworks! :linkage => :static/' example/macos/Podfile
+          grep -q 'use_frameworks! :linkage => :static' example/macos/Podfile
 
       - uses: subosito/flutter-action@v2
         with:
@@ -175,6 +209,15 @@ jobs:
         run: |
           flutter pub get
           flutter build macos --release
+
+      - name: Release app exports the Rust entry points
+        if: matrix.linkage == 'static'
+        working-directory: example
+        run: |
+          app=$(ls -d build/macos/Build/Products/Release/*.app)
+          n=$(dyld_info -exports "$app/Contents/MacOS/$(basename "$app" .app)" | grep -c ' _frb' || true)
+          echo "frb exports: $n"
+          test "$n" -gt 0
 
       - name: Integration test (loads the library from the app bundle)
         if: ${{ !cancelled() }}

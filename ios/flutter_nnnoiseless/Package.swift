@@ -23,7 +23,7 @@ let package = Package(
         ),
         .binaryTarget(
             name: "rust_lib_flutter_nnnoiseless",
-            url: "https://github.com/vehiclesinvideo/flutter_nnnoiseless/releases/download/1.4.3/rust_lib_flutter_nnnoiseless.xcframework.zip",
+            url: "https://github.com/sk3llo/flutter_nnnoiseless/releases/download/1.4.3/rust_lib_flutter_nnnoiseless.xcframework.zip",
             checksum: "2830a48c3bca099c9dd70368e5b24baa2c9649ea309d5371ac98075b6da7d06e"
         )
     ]

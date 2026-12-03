@@ -31,8 +31,7 @@ Future<ExternalLibrary?> nativeLibrary(
     return await loadExternalLibrary(config);
   } catch (_) {}
 
-  // Last resort: an app that links the Rust library into its own binary.
-  // Statically linked pods (`use_frameworks! :linkage => :static`) do not
-  // link it today, so they fail here with a symbol-lookup error.
+  // Static pods (`use_frameworks! :linkage => :static`, or no
+  // use_frameworks!): the podspec links the Rust library into the app itself.
   return ExternalLibrary.process(iKnowHowToUseIt: true);
 }

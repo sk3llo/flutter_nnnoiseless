@@ -1,5 +1,7 @@
 ## Unreleased
 
+- **iOS support**: Swift Package Manager support, while retaining the existing
+  CocoaPods/Cargokit integration.
 - **Fixed static pods on iOS and macOS** (`use_frameworks! :linkage => :static`,
   or no `use_frameworks!`): the Rust library was never linked into the app,
   so the first call failed with `Failed to lookup symbol

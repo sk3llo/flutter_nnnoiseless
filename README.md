@@ -49,19 +49,6 @@ No further setup is needed in most cases. If a prebuilt binary is not available 
 On iOS, both Swift Package Manager and CocoaPods are supported. Flutter selects
 the integration configured by the consuming application.
 
-### Rebuilding the iOS Swift package binary
-
-After changing the Rust source, maintainers must regenerate the XCFramework
-committed with the Swift package:
-
-```shell
-./scripts/build_apple_xcframework.sh
-```
-
-The script builds device and simulator slices from the current Rust source.
-The CocoaPods integration is independent and continues to compile the Rust
-crate through Cargokit during the application build.
-
 ## Usage
 
 ### Real-time denoising
